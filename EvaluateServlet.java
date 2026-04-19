@@ -1,0 +1,50 @@
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.sql.*;
+
+public class EvaluateServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse res)
+            throws ServletException, IOException {
+
+        int sid = Integer.parseInt(req.getParameter("sid"));
+        int marks = Integer.parseInt(req.getParameter("marks"));
+
+        res.setContentType("text/html");
+        PrintWriter out = res.getWriter();
+
+        try {
+            Connection con = DBConnection.getConnection();
+            if (con == null) {
+                out.println("<h2>Database Connection Error</h2>");
+                return;
+            }
+
+            PreparedStatement ps = con.prepareStatement(
+                    "UPDATE Submission SET marks=? WHERE submission_id=?");
+
+            ps.setInt(1, marks);
+            ps.setInt(2, sid);
+
+            ps.executeUpdate();
+
+            out.println("<html><head><title>Grading Success</title>");
+            out.println(
+                    "<style>body { font-family: Arial, sans-serif; text-align: center; padding-top: 50px; background-color: #f4f4f4; }");
+            out.println(
+                    ".message { background: white; padding: 2rem; border-radius: 8px; display: inline-block; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }</style></head><body>");
+            out.println("<div class='message'>");
+            out.println("<h2 style='color: #28a745;'>Marks Updated!</h2>");
+            out.println("<p>The student's submission has been graded.</p>");
+            out.println("<p><a href='teacher.html'>Back to Dashboard</a></p>");
+            out.println("</div></body></html>");
+
+            con.close();
+
+        } catch (Exception e) {
+            out.println("<h2>Error: " + e.getMessage() + "</h2>");
+            e.printStackTrace(out);
+        }
+    }
+}
